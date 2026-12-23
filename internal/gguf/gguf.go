@@ -211,7 +211,7 @@ func skipArray(r *bufio.Reader, elem uint32, count uint64) error {
 		return fmt.Errorf("implausible array length %d", count)
 	}
 	if elem == 8 {
-		for i := uint64(0); i < count; i++ {
+		for range count {
 			n, err := readUint64(r)
 			if err != nil {
 				return err

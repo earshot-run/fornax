@@ -141,9 +141,9 @@ type sseEvent struct{ name, data string }
 
 func parseSSE(body string) []sseEvent {
 	var events []sseEvent
-	for _, block := range strings.Split(strings.TrimSpace(body), "\n\n") {
+	for block := range strings.SplitSeq(strings.TrimSpace(body), "\n\n") {
 		var ev sseEvent
-		for _, line := range strings.Split(block, "\n") {
+		for line := range strings.SplitSeq(block, "\n") {
 			if name, ok := strings.CutPrefix(line, "event: "); ok {
 				ev.name = name
 			}
@@ -391,16 +391,14 @@ func TestChatSlotSwitchesAndReaps(t *testing.T) {
 	// Two callers for the same model share one load.
 	var wg sync.WaitGroup
 	for range 2 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			_, _, release, err := slot.acquire(ctx, "a")
 			if err != nil {
 				t.Error(err)
 				return
 			}
 			release()
-		}()
+		})
 	}
 	wg.Wait()
 	_, _, release, err := slot.acquire(ctx, "b")
@@ -517,14 +515,12 @@ func TestChatSlotStopWaitsForReap(t *testing.T) {
 	release()
 	var wg sync.WaitGroup
 	for range 2 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			slot.stop()
 			if !reaped.Load() {
 				t.Error("stop returned before the server was reaped")
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	if _, _, _, err := slot.acquire(context.Background(), "a"); err == nil {

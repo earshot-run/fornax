@@ -138,8 +138,8 @@ func modelBundle(files []string) bool {
 	dirs := map[string]struct{}{}
 	for _, f := range files {
 		top := "."
-		if i := strings.IndexByte(f, '/'); i >= 0 {
-			top = f[:i]
+		if before, _, ok := strings.Cut(f, "/"); ok {
+			top = before
 		}
 		dirs[top] = struct{}{}
 	}

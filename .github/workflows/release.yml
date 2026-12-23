@@ -21,10 +21,10 @@ jobs:
     env:
       RELEASE_TAG: ${{ inputs.main-build && format('main-{0}', github.sha) || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version: "1.24"
+          go-version-file: go.mod
           cache-dependency-path: go.mod
       - name: build all targets
         run: |

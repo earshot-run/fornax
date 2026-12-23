@@ -21,8 +21,10 @@ FORNAX_LIVE=1 go test -run 'TestCompareLive|TestSchemaLive|TestEmbedLive' .
 
 - Nothing is pinned. Engines come from the newest upstream release that
   carries the build, python runtimes from their repo's HEAD, models from the
-  revision their ref names (main by default); downloads take their size from
-  the server and are not hash-checked.
+  revision their ref names (main by default). Hugging Face weights and
+  projectors are checked against the sha256 Hugging Face publishes (the LFS
+  etag) and Ollama layers against their OCI blob digest; engine builds and
+  GitHub release assets publish no digest and are not checked.
 - Status, spinners and progress go to stderr; stdout carries only the
   command's output so pipes stay clean. Styling is TTY-only — `NO_COLOR`,
   `TERM=dumb` and pipes get plain text (see `internal/ui`).
@@ -96,6 +98,8 @@ reach it only through its exported API.
 | `serve.go` | model install, `scrubbedEnv`, `llama-server` spawn, readiness; `Serve` (`run`) and `Connect` |
 | `withserver.go` | `WithServer` — reuse-or-ephemeral across every runtime; `Bench` |
 | `hf.go` | `hf:` ref parsing, repo file pick, file sizes, `custom.json` |
+| `hub.go` | Hugging Face search and popular lists behind `search` and the studio's Models page, and the `HFWhoAmI` token check |
+| `preview.go` | `PreviewHF` — what a pull would fetch, with sizes, without fetching it; `ReadinessForKind` — whether this machine has an engine build for a kind |
 | `ollama.go` | `ollama:` refs via the Ollama registry |
 | `kev.go` | kev runtime: uv venv, `kev.serve` spawn; `installSourceTree` shared with laya |
 | `laya.go` + `laya_serve.py` | laya runtime: uv venv, embedded stdlib `/v1/systemone` shim |
@@ -104,6 +108,7 @@ reach it only through its exported API.
 | `sdserver.go` | `StartSD`: a warm `sd-server` and its native async job API |
 | `sdserve.go` | `run` for an image model: the keyed OpenAI images adapter over `sd-server`, and `ServedImage` reuse |
 | `tts.go` | `llama-tts`: `PrepareSpeech`, `RunSay`, `TTSCommand` |
+| `ttsserver.go` | a speech model kept warm on loopback by `run`, and the keyed request `say` sends it instead of a cold `llama-tts` |
 | `backend.go` | which engine build (cpu/metal/vulkan/cuda) this machine runs |
 | `fit.go` | the fit check and the memory budget it compares against (VRAM when there is a separate pool) |
 | `context.go` | the model's trained context window, read from its GGUF header |
@@ -120,6 +125,7 @@ reach it only through its exported API.
 | `studio/studio.go` + `studio/web/` | the studio server: loopback guard, queue, library; the page is embedded from `web/` |
 | `studio/studio_sd.go`, `studio/studio_voice.go` | the image/video and speech kinds the queue makes; `sdSlot` keeps one image model warm |
 | `studio/studio_chat.go` | chat over a warm model server |
+| `studio/downloads.go` | `studio/downloads.json`, the journal that lets a download survive a studio restart and resume |
 | `studio/hub.go` | the Models page: picks (a ref + companion recipe + download size each, saved at first fetch like any `pull hf:`), the most-downloaded Hugging Face GGUF repos, search and size preview, downloads run as `fornax pull … --events` |
 | `studio/studio_remote.go` | `studio -on host` — the studio on another machine over an ssh tunnel; the `-leash` that ends it with the connection |
 | `mcp/mcp.go` | `mcp` — newline JSON-RPC MCP server on stdio |
@@ -129,7 +135,7 @@ reach it only through its exported API.
 | Package | Owns |
 | --- | --- |
 | `internal/catalog` | the built-in model and engine table, `Spec`/`Artifact`, modality, runtime, fit math |
-| `internal/paths` | the `~/.fornax` layout, receipts, config, the loopback API key |
+| `internal/paths` | the `~/.fornax` layout, receipts, config, the loopback API key, the opt-in `HF_ENDPOINT` mirror |
 | `internal/download` | resumable fetch over HTTP Range, and the size probe |
 | `internal/engine` | finding an engine build in the newest upstream release (GitHub, PyPI, container layer) and installing it; the tar/zip unpackers kev reuses |
 | `internal/openai` | the chat-completions client, embeddings, media parts, the keyed GET and raw POST the other clients build on |

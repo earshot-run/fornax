@@ -14,7 +14,7 @@ func TestIdleFiresOnlyAfterTheCountersStopMoving(t *testing.T) {
 	defer close(done)
 	sample := func() (string, bool) { return string(rune('a' + work.Load())), true }
 	fired := idleAfter(60*time.Millisecond, 10*time.Millisecond, sample, done)
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		time.Sleep(30 * time.Millisecond)
 		work.Add(1)
 		select {

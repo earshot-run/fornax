@@ -11,6 +11,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -136,12 +137,7 @@ func cmdTalk(ctx context.Context, args []string) error {
 // kind, or the first installed spec that fits when the flag is empty.
 func talkSpec(root, flagID, flagName, label string, kinds ...catalog.Modality) (*catalog.Spec, error) {
 	fits := func(spec *catalog.Spec) bool {
-		for _, kind := range kinds {
-			if spec.Kind == kind {
-				return true
-			}
-		}
-		return false
+		return slices.Contains(kinds, spec.Kind)
 	}
 	if flagID != "" {
 		spec := modelrt.Model(flagID)

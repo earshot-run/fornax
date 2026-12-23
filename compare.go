@@ -37,7 +37,7 @@ func cmdCompare(ctx context.Context, args []string) error {
 	var specs []*catalog.Spec
 	var engs []*catalog.EngineSpec
 	seen := map[string]bool{}
-	for _, raw := range strings.Split(args[0], ",") {
+	for raw := range strings.SplitSeq(args[0], ",") {
 		id := strings.TrimSpace(raw)
 		if id == "" || seen[id] {
 			continue

@@ -259,10 +259,7 @@ func (a *sdImageServer) generate(w http.ResponseWriter, r *http.Request, req *im
 			return
 		}
 	}
-	n := req.N
-	if n < 1 {
-		n = 1
-	}
+	n := max(req.N, 1)
 	n = min(n, maxImagesPerRequest)
 	seed := int64(-1)
 	if req.Seed != nil {

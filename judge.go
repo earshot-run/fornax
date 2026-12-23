@@ -148,7 +148,7 @@ func runDecisionBench(ctx context.Context, spec *catalog.Spec, runs int) error {
 	return modelrt.WithServer(ctx, spec, nil, func(url, key string) error {
 		qs, _ := judgeProbeQuestions()
 		var lat []float64
-		for i := 0; i < runs; i++ {
+		for i := range runs {
 			reply, err := openai.SystemOne(ctx, url, key, modelrt.DecisionModel(spec), judgeProbeState, qs)
 			if err != nil {
 				return err

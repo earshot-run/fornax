@@ -200,10 +200,10 @@ func DropCustom(root, id string) error {
 func parseHFRef(arg, revFlag string) (repo, rev, file string, err error) {
 	rev = revFlag
 	ref := arg
-	if strings.HasPrefix(ref, "hf:") {
-		ref = strings.TrimPrefix(ref, "hf:")
-	} else if strings.HasPrefix(ref, "hf.co/") {
-		ref = "https://huggingface.co/" + strings.TrimPrefix(ref, "hf.co/")
+	if after, ok := strings.CutPrefix(ref, "hf:"); ok {
+		ref = after
+	} else if after, ok := strings.CutPrefix(ref, "hf.co/"); ok {
+		ref = "https://huggingface.co/" + after
 	}
 	if strings.HasPrefix(ref, "https://huggingface.co/") || strings.HasPrefix(ref, "http://huggingface.co/") {
 		path := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(ref, "https://huggingface.co/"), "http://huggingface.co/"), "/")

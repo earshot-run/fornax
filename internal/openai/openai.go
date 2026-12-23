@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -60,9 +61,7 @@ func OnceFull(ctx context.Context, url, key, model string, messages []Message, m
 		"max_tokens": maxTokens,
 		"stream":     false,
 	}
-	for k, v := range extra {
-		req[k] = v
-	}
+	maps.Copy(req, extra)
 	body, _ := json.Marshal(req)
 	resp, err := Post(ctx, url+"/chat/completions", key, body)
 	if err != nil {

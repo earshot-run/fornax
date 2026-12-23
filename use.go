@@ -364,7 +364,7 @@ func cmdClean(args []string) error {
 func runAppleBench(ctx context.Context, spec *catalog.Spec, calls int) error {
 	return modelrt.WithServer(ctx, spec, nil, func(url, key string) error {
 		var lat []float64
-		for i := 0; i < calls; i++ {
+		for i := range calls {
 			started := time.Now()
 			if _, err := openai.Once(ctx, url, key, spec.ID,
 				[]openai.Message{openai.TextMessage("user", "Reply with exactly: ok")}, 8); err != nil {

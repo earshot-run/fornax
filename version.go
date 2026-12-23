@@ -330,7 +330,7 @@ func upgradeBinary(ctx context.Context, rel *ghRelease, asset, exe string) error
 		return err
 	}
 	want := ""
-	for _, line := range strings.Split(string(sums), "\n") {
+	for line := range strings.SplitSeq(string(sums), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) == 2 && fields[1] == asset {
 			want = fields[0]

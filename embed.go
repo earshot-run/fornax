@@ -76,7 +76,7 @@ func runEmbedBench(ctx context.Context, spec *catalog.Spec, eng *catalog.EngineS
 	const probe = "The quick brown fox jumps over the lazy dog."
 	return modelrt.WithServer(ctx, spec, eng, func(url, key string) error {
 		var lat []float64
-		for i := 0; i < runs; i++ {
+		for i := range runs {
 			started := time.Now()
 			if _, err := openai.Embed(ctx, url, key, spec.ID, probe); err != nil {
 				return err

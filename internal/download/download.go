@@ -372,7 +372,7 @@ func planRanges(start, end int64) *paths.PartRanges {
 // range's own offset; Done only counts bytes that reached the file.
 func fetchRange(ctx context.Context, url string, expected int64, file *os.File, r *paths.PartRange, mu *sync.Mutex, report func()) error {
 	var err error
-	for attempt := 0; attempt < 4; attempt++ {
+	for attempt := range 4 {
 		if attempt > 0 {
 			select {
 			case <-ctx.Done():

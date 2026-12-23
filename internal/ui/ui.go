@@ -84,9 +84,7 @@ func Spin(label string) *Spinner {
 		fmt.Fprintf(os.Stderr, "%s…\n", label)
 		return s
 	}
-	s.wg.Add(1)
-	go func() {
-		defer s.wg.Done()
+	s.wg.Go(func() {
 		tick := time.NewTicker(80 * time.Millisecond)
 		defer tick.Stop()
 		for i := 0; ; i++ {
@@ -97,7 +95,7 @@ func Spin(label string) *Spinner {
 				fmt.Fprintf(os.Stderr, "\r\x1b[K%s %s", Cyan(spinFrames[i%len(spinFrames)]), Dim(label+"…"))
 			}
 		}
-	}()
+	})
 	return s
 }
 
@@ -115,7 +113,7 @@ func (s *Spinner) Stop(final string) {
 
 // PrintUsage writes help text with its section headers picked out in cyan.
 func PrintUsage(w io.Writer, text string) {
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		if strings.HasSuffix(line, ":") && !strings.HasPrefix(line, " ") {
 			fmt.Fprintln(w, Cyan(Bold(line)))
 			continue

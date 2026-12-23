@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -146,8 +147,7 @@ func TestStudioQueueRunsSavesAndFails(t *testing.T) {
 		s.progress(job, "generate_image completed in 9s")
 		return os.WriteFile(s.outputPath(&job.studioItem), []byte("png"), 0o600)
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	go s.work(ctx)
 
 	add := func(prompt string) *studioJob {
@@ -203,12 +203,7 @@ func TestStudioQueueRunsSavesAndFails(t *testing.T) {
 		t.Fatalf("cancel: got %d", rec.Code)
 	}
 	waitFor("the canceled job to leave the queue", func() bool {
-		for _, job := range s.jobs {
-			if job == stuck {
-				return false
-			}
-		}
-		return true
+		return !slices.Contains(s.jobs, stuck)
 	})
 	if s.library != 1 {
 		t.Errorf("a canceled job reached the gallery")

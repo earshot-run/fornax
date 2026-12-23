@@ -7,6 +7,7 @@ package events
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"os/signal"
 	"sync"
@@ -41,9 +42,7 @@ func Emit(kind string, fields map[string]any) {
 		return
 	}
 	line := map[string]any{"event": kind}
-	for key, value := range fields {
-		line[key] = value
-	}
+	maps.Copy(line, fields)
 	stream.mu.Lock()
 	defer stream.mu.Unlock()
 	if stream.closed {

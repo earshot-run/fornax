@@ -29,8 +29,8 @@ const ollamaRegistry = "https://registry.ollama.ai/v2"
 // ollama.com/library/name[:tag] URL — all become (namespace, name, tag).
 func parseOllamaRef(arg string) (ns, name, tag string, err error) {
 	ref := arg
-	if strings.HasPrefix(ref, "ollama:") {
-		ref = strings.TrimPrefix(ref, "ollama:")
+	if after, ok := strings.CutPrefix(ref, "ollama:"); ok {
+		ref = after
 	} else if u := strings.TrimPrefix(ref, "https://"); u != ref || strings.HasPrefix(ref, "http://") {
 		u = strings.TrimPrefix(u, "http://")
 		parts := strings.SplitN(u, "/", 3)

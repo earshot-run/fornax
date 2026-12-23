@@ -9,7 +9,7 @@ import (
 // that never reaches `fornax -h` is one nobody finds.
 func TestUsageAndDispatchTableAgree(t *testing.T) {
 	listed := map[string]bool{}
-	for _, line := range strings.Split(usage, "\n") {
+	for line := range strings.SplitSeq(usage, "\n") {
 		if !strings.HasPrefix(line, "  ") {
 			continue
 		}
@@ -32,7 +32,7 @@ func TestUsageAndDispatchTableAgree(t *testing.T) {
 			t.Errorf("`fornax -h` lists %s, which is not a command", name)
 		}
 	}
-	for _, name := range strings.Fields(completionCommands()) {
+	for name := range strings.FieldsSeq(completionCommands()) {
 		if !known[name] {
 			t.Errorf("completion offers %s, which is not a command", name)
 		}
